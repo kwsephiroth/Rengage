@@ -6,23 +6,37 @@
 
 namespace rengage::model {
 
+	/**
+	 * @brief Identifies the type of a vertex attribute.
+	 */
 	enum class VertexAttribType
 	{
-		POSITION,
-		NORMAL,
-		TEXCOORD
+		POSITION, ///< Position attribute.
+		NORMAL, ///< Normal vector attribute.
+		TEXCOORD ///< Texture coordinate attribute.
 	};
 
-	using VertexAttributeIndex = unsigned int;
-	using VertexAttribMap = std::unordered_map<VertexAttribType, VertexAttributeIndex>;
+	using VertexAttributeIndex = unsigned int; ///< Identifies a vertex attribute index.
+	using VertexAttribMap = std::unordered_map<VertexAttribType, VertexAttributeIndex>; ///< Maps vertex attribute types to their indices.
 
+	/**
+	 * @brief Represents the attributes of a vertex.
+	 */
 	struct Vertex
 	{
-		glm::vec3 m_position;//a 3D collection of floats - required
-		glm::vec3 m_normal;//a 3D collection of floats - required
-		glm::vec2 m_uv = { 0,0 };//a 2D collection of floats - texture coordinates are not required - TODO: Determine if preallocating this is a waste of space.
+		glm::vec3 m_position; ///< Three-dimensional vertex position.
+		glm::vec3 m_normal; ///< Three-dimensional vertex normal.
+		glm::vec2 m_uv = { 0,0 }; ///< Two-dimensional texture coordinate.
 
-		/*Vertices are "equal" if all their attributes (position, UVs, normals) match*/
+		/**
+		 * @brief Compares two vertices for equality.
+		 *
+		 * Vertices are equal when their positions, normals, and texture
+		 * coordinates match.
+		 *
+		 * @param rhs Vertex to compare with this vertex.
+		 * @return @c true if all vertex attributes match; otherwise, @c false.
+		 */
 		bool operator == (const Vertex& rhs) {
 			if (m_position == rhs.m_position &&
 				m_normal == rhs.m_normal &&
@@ -33,5 +47,12 @@ namespace rengage::model {
 		}
 	};
 
+	/**
+	 * @brief Writes a vertex to an output stream.
+	 *
+	 * @param os Output stream to which the vertex is written.
+	 * @param vertex Vertex to write.
+	 * @return Reference to @p os.
+	 */
 	std::ostream& operator<<(std::ostream& os, const Vertex& vertex);
 }
