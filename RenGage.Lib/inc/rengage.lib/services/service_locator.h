@@ -13,9 +13,24 @@ namespace rengage::services
 
 	using TypeHashCode = size_t;
 
+	/**
+	 * @brief Provides global access to registered services.
+	 *
+	 * Services are registered by type and can later be retrieved through the
+	 * same type.
+	 */
 	class ServiceLocator
 	{
 	public:
+		/**
+		 * @brief Registers a service instance.
+		 *
+		 * Ownership of the service is transferred to the service locator. If a
+		 * service of the same type is already registered, it is replaced.
+		 *
+		 * @tparam T Service type derived from IService.
+		 * @param service Service instance to register.
+		 */
 		template<ServiceType T>
 		static void provide_service(std::unique_ptr<T> service)
 		{
@@ -30,6 +45,12 @@ namespace rengage::services
 			m_services_map[type_id.hash_code()] = std::move(service);
 		}
 
+		/**
+		 * @brief Retrieves a registered service.
+		 *
+		 * @tparam T Service type derived from IService.
+		 * @return Pointer to the registered service instance.
+		 */
 		template<ServiceType T>
 		static T* get_service()
 		{
@@ -54,6 +75,6 @@ namespace rengage::services
 		}
 
 	private:
-		static inline std::unordered_map<TypeHashCode, std::unique_ptr<IService>> m_services_map;
+		static inline std::unordered_map<TypeHashCode, std::unique_ptr<IService>> m_services_map; ///< Stores registered service instances by type hash.
 	};
 }
