@@ -3,6 +3,7 @@
 #include <variant>
 #include <format>
 #include <iostream>
+#include <memory>
 #include <assert.h>
 #include "../interfaces/iservice.h"
 
@@ -48,11 +49,14 @@ namespace rengage::services
 		/**
 		 * @brief Retrieves a registered service.
 		 *
+		 * The returned pointer shares ownership of the service registered in the
+		 * service locator.
+		 *
 		 * @tparam T Service type derived from IService.
-		 * @return Pointer to the registered service instance.
+		 * @return Shared pointer to the registered service instance.
 		 */
 		template<ServiceType T>
-		static T* get_service()
+		static std::shared_ptr<T> get_service()
 		{
 			auto& type_id = typeid(T);
 			auto it = m_services_map.find(type_id.hash_code());
@@ -65,16 +69,14 @@ namespace rengage::services
 				std::cout << error_msg << std::endl;
 				assert(true);
 			}
-			
-			auto service_ptr = dynamic_cast<T*>(it->second.get());
+
+			auto service_ptr = std::dynamic_pointer_cast<T>(it->second);
 			assert(service_ptr != nullptr);
 
-
-			// Return reference to service instance.
 			return service_ptr;
 		}
 
 	private:
-		static inline std::unordered_map<TypeHashCode, std::unique_ptr<IService>> m_services_map; ///< Stores registered service instances by type hash.
+		static inline std::unordered_map<TypeHashCode, std::shared_ptr<IService>> m_services_map; ///< Stores registered service instances by type hash.
 	};
 }
