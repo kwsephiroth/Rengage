@@ -14,14 +14,23 @@
 
 namespace rengage::services::logging
 {
+	/**
+	 * @brief Represents the severity of a log message.
+	 */
 	enum class LogSeverity
 	{
-		INFO,
-		WARNING,
-		ERROR,
-		DEBUG
+		INFO, ///< Informational message.
+		WARNING, ///< Warning message.
+		ERROR, ///< Error message.
+		DEBUG ///< Diagnostic message intended for debugging.
 	};
 
+	/**
+	 * @brief Converts a log severity value to its textual representation.
+	 *
+	 * @param severity Severity value to convert.
+	 * @return The uppercase textual representation of @p severity.
+	 */
 	inline std::string log_severity_to_str(const LogSeverity severity)
 	{
 		switch (severity)
@@ -41,11 +50,25 @@ namespace rengage::services::logging
 		}
 	}
 
-	inline std::string get_log_prefix(const LogSeverity severity, const std::source_location& location)
+	/**
+	 * @brief Builds the prefix used for a formatted log message.
+	 *
+	 * The prefix includes the current date and time, milliseconds since the
+	 * Unix epoch, source file name, source line number, function name, and
+	 * message severity.
+	 *
+	 * @param severity Severity of the log message.
+	 * @param location Source location associated with the log message.
+	 * @return A formatted log message prefix.
+	 */
+	inline std::string get_log_prefix(
+		const LogSeverity severity,
+		const std::source_location& location)
 	{
 		auto sys_time_now = std::chrono::system_clock::now();
 		auto time_now = std::chrono::system_clock::to_time_t(sys_time_now);
-		auto ms_since_epoch = std::chrono::duration_cast<std::chrono::milliseconds>(sys_time_now.time_since_epoch());
+		auto ms_since_epoch = std::chrono::duration_cast<std::chrono::milliseconds>(
+			sys_time_now.time_since_epoch());
 		std::stringstream ss;
 		char time_str[26];
 
@@ -65,7 +88,7 @@ namespace rengage::services::logging
 		size_t name_start_index = -1;
 		if (!file_path.empty())
 		{
-			for (auto i = file_path.size() - 1; i >= 0; --i)
+			for (size_t i = file_path.size(); i-- > 0; )
 			{
 				if (file_path[i] == '/' || file_path[i] == '\\')
 				{
@@ -87,14 +110,31 @@ namespace rengage::services::logging
 		return ss.str();
 	}
 
+	/**
+	 * @brief Defines the interface for logging services.
+	 *
+	 * Implementations receive log messages together with their severity and
+	 * source location.
+	 */
 	class ILogger : public IService
 	{
 	public:
+		/**
+		 * @brief Destroys the logger.
+		 */
 		virtual ~ILogger() = default;
-		virtual void log(LogSeverity severity,
+
+		/**
+		 * @brief Writes a message to the logging service.
+		 *
+		 * @param severity Severity of the message.
+		 * @param msg Message to write.
+		 * @param location Source location of the caller. Defaults to the
+		 * current source location.
+		 */
+		virtual void log(
+			LogSeverity severity,
 			std::string msg,
 			std::source_location location = std::source_location::current()) = 0;
 	};
-
-	//using ILoggerPtr = std::shared_ptr<services::logging::ILogger>;
 }
